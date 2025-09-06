@@ -1,0 +1,35 @@
+{
+  "name": "assignment-3.2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server_connection.js",
+    "dev": "nodemon server_connection.js",
+    "test": "node tests/api_test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "assignment-3.2": "file:",
+    "axios": "^1.9.0",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "client-sessions": "^0.8.0",
+    "cookie-parser": "^1.4.5",
+    "cors": "^2.8.5",
+    "crypto-js": "^4.0.0",
+    "dotenv": "^16.5.0",
+    "express": "^4.17.1",
+    "express-validator": "^6.4.1",
+    "morgan": "^1.10.0",
+    "mssql": "^6.2.0",
+    "mysql2": "^3.3.4",
+    "nodemon": "^2.0.4",
+    "pg": "^8.2.1"
+  },
+  "devDependencies": {
+    "mysql": "^2.18.1"
+  }
+}
