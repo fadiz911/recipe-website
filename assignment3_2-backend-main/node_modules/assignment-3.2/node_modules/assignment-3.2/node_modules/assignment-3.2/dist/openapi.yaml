@@ -1,0 +1,506 @@
+openapi: 3.0.0
+info:
+  title: Grandma's Recipes API
+  description: Updated OpenAPI spec including all current endpoints.
+  version: 1.1.0
+servers:
+  - url: http://localhost:3000/api
+    description: Local dev server
+
+paths:
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUser'
+      responses:
+        "201": { description: User created }
+        "409": { description: Username already exists }
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginUser'
+      responses:
+        "200": { description: Login success }
+        "401": { description: Unauthorized }
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Log out
+      responses:
+        "200": { description: Logout success }
+
+  /users/profile:
+    get:
+      tags: [User]
+      summary: Get logged-in user's profile
+      responses:
+        "200": { description: User profile }
+    put:
+      tags: [User]
+      summary: Update user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfile'
+      responses:
+        "200": { description: User profile updated }
+        "400": { description: Invalid input }
+
+  /users/profile/favorites:
+    get:
+      tags: [Favorites]
+      summary: Get favorite recipes
+      responses:
+        "200": { description: List of favorite recipes }
+    post:
+      tags: [Favorites]
+      summary: Add recipe to favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipeId: { type: integer }
+      responses:
+        "200": { description: Recipe added to favorites }
+        "400": { description: Invalid input }
+    delete:
+      tags: [Favorites]
+      summary: Remove recipe from favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipeId: { type: integer }
+      responses:
+        "200": { description: Recipe removed from favorites }
+        "400": { description: Invalid input }
+
+  /users/lastWatchedRecipes:
+    get:
+      tags: [Watched]
+      summary: Get last 3 watched recipes
+      responses:
+        "200": { description: List of last watched recipes }
+    post:
+      tags: [Watched]
+      summary: Add recipe to last watched
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipeId: { type: integer }
+      responses:
+        "200": { description: Recipe added to watched list }
+        "400": { description: Invalid input }
+
+  /users/prepare-recipe/{recipeId}:
+    post:
+      tags: [Preparation]
+      summary: Start preparing a recipe
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                planId: { type: integer }
+      responses:
+        "200": { description: Recipe preparation started }
+        "404": { description: Recipe not found }
+    get:
+      tags: [Preparation]
+      summary: Get preparation data
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: planId
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200": { description: Recipe preparation data }
+        "404": { description: Recipe not found }
+
+  /users/prepare-recipe/{recipeId}/ingredient-step:
+    put:
+      tags: [Preparation]
+      summary: Update ingredient step progress
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                step_number: { type: integer }
+                planId: { type: integer }
+      responses:
+        "200": { description: Ingredient step updated }
+        "400": { description: Invalid step number }
+        "404": { description: Recipe not found }
+
+  /users/prepare-recipe/{recipeId}/preparation-step:
+    put:
+      tags: [Preparation]
+      summary: Update preparation step progress
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                step_number: { type: integer }
+                planId: { type: integer }
+      responses:
+        "200": { description: Preparation step updated }
+        "400": { description: Invalid step number }
+        "404": { description: Recipe not found }
+
+  /users/prepare-recipe/{recipeId}/servings:
+    put:
+      tags: [Preparation]
+      summary: Scale servings
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                servings: { type: integer }
+                planId: { type: integer }
+      responses:
+        "200": { description: Servings updated }
+        "400": { description: Invalid servings value }
+        "404": { description: Recipe not found }
+
+  /meal-plan/plans:
+    get:
+      tags: [MealPlan]
+      summary: Get all user meal plans
+      responses:
+        "200": { description: List of meal plans }
+    post:
+      tags: [MealPlan]
+      summary: Create a new meal plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+      responses:
+        "201": { description: Meal plan created }
+        "400": { description: Invalid request }
+
+  /meal-plan/plans/{planId}:
+    get:
+      tags: [MealPlan]
+      summary: Get all recipes in meal plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Meal plan recipes }
+        "404": { description: Meal plan not found }
+    post:
+      tags: [MealPlan]
+      summary: Add recipe to plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipe_id: { type: integer }
+                day_of_week: { type: string }
+                meal_type: { type: string }
+      responses:
+        "200": { description: Recipe added to plan }
+        "404": { description: Meal plan not found }
+    delete:
+      tags: [MealPlan]
+      summary: Delete meal plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Meal plan deleted }
+        "404": { description: Meal plan not found }
+
+  /meal-plan/plans/{planId}/recipes/{recipeId}:
+    delete:
+      tags: [MealPlan]
+      summary: Remove recipe from plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Recipe removed from plan }
+        "404": { description: Meal plan or recipe not found }
+
+  /meal-plan/clear:
+    delete:
+      tags: [MealPlan]
+      summary: Clear all recipes from all meal plans
+      responses:
+        "200": { description: All meal plans cleared }
+
+  /meal-plan/clear/{planId}:
+    delete:
+      tags: [MealPlan]
+      summary: Clear all recipes from a specific meal plan
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Meal plan cleared }
+        "404": { description: Meal plan not found }
+
+  /meal-plan/progress/{recipeId}:
+    put:
+      tags: [MealPlan]
+      summary: Update recipe progress in meal plan
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                progress:
+                  type: string
+                  enum: [Not Started, In Progress, Completed]
+                plan_id: { type: integer }
+      responses:
+        "200": { description: Progress updated }
+        "400": { description: Invalid progress value }
+        "404": { description: Recipe not found }
+
+  /users/{username}/family-recipes:
+    get:
+      tags: [Family]
+      summary: Get user's family recipes
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: List of family recipes }
+        "404": { description: User not found }
+    post:
+      tags: [Family]
+      summary: Add new family recipe
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewFamilyRecipe'
+      responses:
+        "201": { description: Family recipe created }
+        "400": { description: Invalid input }
+
+  /recipes:
+    get:
+      tags: [Recipes]
+      summary: Get random recipes
+      responses:
+        "200": { description: List of random recipes }
+    post:
+      tags: [Recipes]
+      summary: Create a new recipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRecipe'
+      responses:
+        "201": { description: Recipe created }
+        "400": { description: Invalid input }
+
+  /recipes/popular:
+    get:
+      tags: [Recipes]
+      summary: Get popular recipes
+      responses:
+        "200": { description: List of popular recipes }
+
+  /recipes/trending:
+    get:
+      tags: [Recipes]
+      summary: Get trending recipes
+      responses:
+        "200": { description: List of trending recipes }
+
+  /recipes/search:
+    get:
+      tags: [Recipes]
+      summary: Search recipes
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Search results }
+        "400": { description: Invalid query }
+
+  /recipes/{recipeId}:
+    get:
+      tags: [Recipes]
+      summary: Get recipe by ID
+      parameters:
+        - name: recipeId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Recipe details }
+        "404": { description: Recipe not found }
+
+components:
+  schemas:
+    RegisterUser:
+      type: object
+      required: [username, password, confirmPassword, firstName, lastName, country, email]
+      properties:
+        username: { type: string }
+        password: { type: string }
+        confirmPassword: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        country: { type: string }
+        email: { type: string }
+        profile_pic: { type: string }
+
+    LoginUser:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+
+    UserProfile:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string }
+        country: { type: string }
+        profile_pic: { type: string }
+
+    NewRecipe:
+      type: object
+      required: [title, instructions]
+      properties:
+        title: { type: string }
+        readyInMinutes: { type: integer }
+        vegetarian: { type: boolean }
+        vegan: { type: boolean }
+        glutenFree: { type: boolean }
+        servings: { type: integer }
+        instructions: { type: string }
+        ingredients:
+          type: array
+          items: { type: string }
+        image: { type: string }
+
+    NewFamilyRecipe:
+      type: object
+      required: [title, owner, whenToPrepare, instructions]
+      properties:
+        title: { type: string }
+        owner: { type: string }
+        whenToPrepare: { type: string }
+        readyInMinutes: { type: integer }
+        vegetarian: { type: boolean }
+        vegan: { type: boolean }
+        glutenFree: { type: boolean }
+        instructions: { type: string }
+        image: { type: string }
+        ingredients:
+          type: array
+          items: { type: string }
