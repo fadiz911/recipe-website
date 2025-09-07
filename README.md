@@ -1,5 +1,7 @@
 # Recipe Management System
 
+![recipe image](recipeImage.png)
+
 A full-stack web application for managing recipes with user authentication, favorites, meal planning, and more.
 
 ## Features
